@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pronunciation Lab</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080b10;--card:#141820;--bdr:#1e2433;--surf:#0f1218;
+  --A:#4fffb0;--B:#4fc3ff;--R:#ff5f6d;--W:#ffb84f;
+  --txt:#dde2f0;--mut:#4a5570;--adim:#0d2b1e;
+}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 14px 48px}
+h1{font-size:clamp(1.5rem,5vw,2.2rem);font-weight:800;background:linear-gradient(135deg,var(--A),var(--B));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:0 0 4px;text-align:center}
+.sub{color:var(--mut);font-size:.78rem;margin-bottom:22px;letter-spacing:.5px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;max-width:560px;width:100%}
+.tab{border-radius:999px;padding:7px 16px;font-size:.76rem;font-weight:500;cursor:pointer;border:1px solid var(--bdr);background:var(--card);color:var(--mut);font-family:inherit;transition:all .15s}
+.tab.active{background:var(--adim);border-color:var(--A);color:var(--A)}
+.main{background:var(--card);border:1px solid var(--bdr);border-radius:18px;padding:28px 22px;max-width:500px;width:100%;position:relative;overflow:hidden}
+.main::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--A),var(--B),#a78bfa)}
+.prog-row{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.prog-lbl{color:var(--mut);font-size:.7rem;font-family:monospace;white-space:nowrap}
+.prog-bar{flex:1;height:3px;background:var(--bdr);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--A),var(--B));border-radius:99px;transition:width .4s}
+.word-block{text-align:center;margin:20px 0}
+.word-en{font-size:clamp(2rem,8vw,3.2rem);font-weight:800;letter-spacing:-1px;line-height:1;margin-bottom:10px}
+.word-ph{font-family:monospace;font-size:.95rem;color:var(--A);letter-spacing:1px}
+.word-es{font-size:.83rem;color:var(--mut);margin-top:6px;font-style:italic}
+.tip{background:#0c1018;border:1px solid var(--bdr);border-left:3px solid var(--W);border-radius:10px;padding:11px 14px;margin-bottom:20px;font-size:.8rem;color:#aab4cc;line-height:1.6}
+.tip strong{color:var(--W)}
+.step-lbl{font-size:.65rem;color:var(--mut);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;font-family:monospace}
+.row{display:flex;gap:8px;margin-bottom:14px}
+button{border:none;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:600;font-size:.87rem;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .15s;padding:12px 18px}
+.btn-listen{flex:2;background:var(--A);color:#060d0a}
+.btn-listen.active{background:var(--adim);color:var(--A);border:1px solid var(--A)}
+.btn-slow{flex:1;background:var(--surf);color:var(--txt);border:1px solid var(--bdr)}
+.btn-record{width:100%;background:#140d1a;color:#ff7eb3;border:1px solid #6b2d4a}
+.btn-record:disabled{opacity:.4;cursor:not-allowed}
+.recording-box{background:#1a0808;border:1px solid var(--R);border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.rec-dot{width:9px;height:9px;border-radius:50%;background:var(--R);animation:blink .7s ease infinite}
+.rec-label{color:var(--R);font-weight:700;font-size:.85rem}
+.rec-left{display:flex;align-items:center;gap:8px}
+.wave{display:flex;align-items:center;gap:2px;height:36px}
+.wave span{width:3px;border-radius:99px;background:var(--R)}
+.countdown{width:34px;height:34px;border-radius:50%;background:var(--R);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem}
+.compare-box{background:var(--surf);border:1px solid var(--bdr);border-radius:12px;padding:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.compare-row{display:flex;align-items:center;gap:10px}
+.compare-lbl{font-size:.75rem;color:var(--mut);min-width:52px}
+.btn-native-small{flex:1;padding:9px;background:var(--adim);color:var(--A);border:1px solid var(--A);font-size:.8rem}
+audio{flex:1;height:34px}
+.divider{height:1px;background:var(--bdr)}
+.feedback-row{display:flex;gap:8px;margin-bottom:20px}
+.btn-easy{flex:1;background:var(--surf);color:var(--mut);border:1px solid var(--bdr)}
+.btn-easy.sel{background:var(--adim);color:var(--A);border-color:var(--A)}
+.btn-hard{flex:1;background:var(--surf);color:var(--mut);border:1px solid var(--bdr)}
+.btn-hard.sel{background:#2a0d10;color:var(--R);border-color:var(--R)}
+.nav-row{display:flex;gap:8px;justify-content:center}
+.btn-nav{padding:11px 22px;background:var(--surf);color:var(--mut);border:1px solid var(--bdr)}
+.btn-nav:disabled{opacity:.35;cursor:not-allowed}
+.stats{display:flex;gap:12px;margin-top:20px;max-width:500px;width:100%}
+.stat{flex:1;background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:14px 10px;text-align:center}
+.stat-val{font-size:1.6rem;font-weight:800}
+.stat-lbl{font-size:.68rem;color:var(--mut);margin-top:2px;font-family:monospace}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+</style>
+</head>
+<body>
+
+<h1>Pronunciation Lab</h1>
+<p class="sub">Escucha · Graba · Compara</p>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="main">
+  <div class="prog-row">
+    <span class="prog-lbl" id="prog-txt">1/10</span>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:10%"></div></div>
+    <span class="prog-lbl" id="prog-pct">10%</span>
+  </div>
+
+  <div class="word-block">
+    <div class="word-en" id="word-en"></div>
+    <div class="word-ph" id="word-ph"></div>
+    <div class="word-es" id="word-es"></div>
+  </div>
+
+  <div class="tip" id="tip"></div>
+
+  <!-- Step 1 -->
+  <div class="step-lbl">① Escucha</div>
+  <div class="row">
+    <button class="btn-listen" id="btn-listen" onclick="playNative(1)">▶ Escuchar</button>
+    <button class="btn-slow" onclick="playNative(0.55)">🐢 Lento</button>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step-lbl">② Graba tu pronunciación</div>
+  <div id="record-area">
+    <button class="btn-record" id="btn-record" onclick="startRecording()">🎙 Grabar (4 segundos)</button>
+  </div>
+
+  <!-- Step 3 -->
+  <div id="compare-area" style="display:none">
+    <div class="step-lbl">③ Compara</div>
+    <div class="compare-box">
+      <div class="compare-row">
+        <span class="compare-lbl">Nativo</span>
+        <button class="btn-native-small" onclick="playNative(1)">▶ Escuchar</button>
+      </div>
+      <div class="divider"></div>
+      <div class="compare-row">
+        <span class="compare-lbl">Tú</span>
+        <audio id="my-audio" controls></audio>
+      </div>
+    </div>
+
+    <div class="step-lbl">④ ¿Cómo te sonó?</div>
+    <div class="feedback-row">
+      <button class="btn-easy" id="btn-easy" onclick="markFeedback('easy')">✓ Bien</button>
+      <button class="btn-hard" id="btn-hard" onclick="markFeedback('hard')">✗ Difícil</button>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <div class="nav-row">
+    <button class="btn-nav" id="btn-prev" onclick="navigate(-1)" disabled>◀ Anterior</button>
+    <button class="btn-nav" id="btn-next" onclick="navigate(1)">Siguiente ▶</button>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-val" id="s-easy" style="color:var(--A)">0</div><div class="stat-lbl">✓ Bien</div></div>
+  <div class="stat"><div class="stat-val" id="s-hard" style="color:var(--R)">0</div><div class="stat-lbl">✗ Difícil</div></div>
+</div>
+
+<script>
+const DATA = {
+  "Tech/SENA": [
+    {en:"algorithm",     ph:"/ˈæl.ɡə.rɪ.ðəm/", es:"algoritmo",        tip:"La 'th' final suena como una 'd' suave, no como 't'."},
+    {en:"database",      ph:"/ˈdeɪ.tə.beɪs/",   es:"base de datos",    tip:"Pronuncia 'data' como 'DEY-tuh', no 'DA-ta'."},
+    {en:"variable",      ph:"/ˈver.i.ə.bəl/",   es:"variable",         tip:"4 sílabas: VEH-ri-uh-bul. La 'a' del medio es muy corta."},
+    {en:"development",   ph:"/dɪˈvel.əp.mənt/",  es:"desarrollo",       tip:"Acento en la 2ª sílaba: de-VEL-op-ment."},
+    {en:"deployment",    ph:"/dɪˈplɔɪ.mənt/",    es:"despliegue",       tip:"'oy' como en 'hoy'. de-PLOY-ment."},
+    {en:"repository",    ph:"/rɪˈpɒz.ɪ.tɔːr.i/", es:"repositorio",     tip:"Acento en la 2ª sílaba: re-POZ-i-tory."},
+    {en:"authentication",ph:"/ɔːˌθen.tɪˈkeɪ.ʃən/",es:"autenticación",  tip:"au-then-ti-CAY-shun. 5 sílabas."},
+    {en:"framework",     ph:"/ˈfreɪm.wɜːrk/",    es:"framework",        tip:"FRAYM-work. La 'r' es suave."},
+    {en:"interface",     ph:"/ˈɪn.tər.feɪs/",    es:"interfaz",         tip:"Acento en la primera sílaba: IN-ter-face."},
+    {en:"inheritance",   ph:"/ɪnˈher.ɪ.təns/",   es:"herencia (POO)",   tip:"Acento en la 2ª sílaba: in-HER-i-tance."},
+  ],
+  "Cotidiano": [
+    {en:"comfortable",  ph:"/ˈkʌmf.tər.bəl/",    es:"cómodo",          tip:"¡Solo 3 sílabas! KUMF-ter-bul."},
+    {en:"vegetable",    ph:"/ˈvedʒ.tə.bəl/",      es:"vegetal",         tip:"3 sílabas: VEJ-tuh-bul."},
+    {en:"Wednesday",    ph:"/ˈwenz.deɪ/",          es:"miércoles",       tip:"2 sílabas: WENZ-day. La 'd' del medio es silenciosa."},
+    {en:"library",      ph:"/ˈlaɪ.brer.i/",        es:"biblioteca",      tip:"No omitas la primera 'r': LYE-breh-ree."},
+    {en:"temperature",  ph:"/ˈtem.prə.tʃər/",      es:"temperatura",     tip:"3 sílabas: TEM-pra-chur."},
+    {en:"February",     ph:"/ˈfeb.ru.er.i/",       es:"febrero",         tip:"FEB-yoo-ery. La primera 'r' se puede omitir."},
+    {en:"particularly", ph:"/pərˈtɪk.jʊ.lər.li/",  es:"particularmente", tip:"5 sílabas: par-TIK-yuh-ler-lee."},
+    {en:"breakfast",    ph:"/ˈbrek.fəst/",          es:"desayuno",        tip:"BREK-fust. La 'ea' suena como 'e' corta."},
+  ],
+  "Sonidos difíciles": [
+    {en:"think",    ph:"/θɪŋk/",         es:"pensar",        tip:"Lengua entre los dientes para la 'th'. No es 'd' ni 't'."},
+    {en:"this",     ph:"/ðɪs/",          es:"este / esto",   tip:"'th' sonora: vibra la garganta."},
+    {en:"world",    ph:"/wɜːrld/",        es:"mundo",         tip:"Una sola sílaba: wuh-RLD."},
+    {en:"rural",    ph:"/ˈrʊər.əl/",     es:"rural",         tip:"Dos 'r' suaves: ROOR-ul. Muy difícil para hispanohablantes."},
+    {en:"literally",ph:"/ˈlɪt.ər.ə.li/", es:"literalmente",  tip:"LIT-er-uh-lee. La 't' suena como 'd' suave."},
+    {en:"judge",    ph:"/dʒʌdʒ/",        es:"juez / juzgar", tip:"Empieza Y termina con el sonido 'dj'."},
+    {en:"thorough", ph:"/ˈθʌr.oʊ/",      es:"minucioso",     tip:"No se pronuncia la 'gh'. THUR-oh."},
+  ],
+};
+
+const CATS = Object.keys(DATA);
+let cat = CATS[0], idx = 0, phase = "idle";
+let feedback = {}, stats = {easy:0, hard:0};
+let mediaRec = null, chunks = [], waveTimer = null, cdTimer = null;
+
+// Build tabs
+const tabsEl = document.getElementById('tabs');
+CATS.forEach((c,i) => {
+  const b = document.createElement('button');
+  b.className = 'tab' + (i===0?' active':'');
+  b.textContent = c;
+  b.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    b.classList.add('active');
+    switchCat(c);
+  };
+  tabsEl.appendChild(b);
+});
+
+function list(){ return DATA[cat]; }
+function key(){ return cat+'_'+idx; }
+
+function render(){
+  const item = list()[idx];
+  const total = list().length;
+  const pct = Math.round(((idx+1)/total)*100);
+  document.getElementById('word-en').textContent = item.en;
+  document.getElementById('word-ph').textContent = item.ph;
+  document.getElementById('word-es').textContent = item.es;
+  document.getElementById('tip').innerHTML = '<strong>💡 Tip:</strong> '+item.tip;
+  document.getElementById('prog-txt').textContent = (idx+1)+'/'+total;
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-pct').textContent = pct+'%';
+  document.getElementById('btn-prev').disabled = idx===0;
+  document.getElementById('btn-next').disabled = idx===total-1;
+  // reset compare
+  document.getElementById('compare-area').style.display='none';
+  document.getElementById('record-area').innerHTML = '<button class="btn-record" id="btn-record" onclick="startRecording()">🎙 Grabar (4 segundos)</button>';
+  // restore feedback
+  document.getElementById('btn-easy').classList.toggle('sel', feedback[key()]==='easy');
+  document.getElementById('btn-hard').classList.toggle('sel', feedback[key()]==='hard');
+  // listen button
+  document.getElementById('btn-listen').className='btn-listen';
+  document.getElementById('btn-listen').textContent='▶ Escuchar';
+  phase='idle';
+}
+
+function playNative(rate){
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(list()[idx].en);
+  u.lang='en-US'; u.rate=rate;
+  const btn = document.getElementById('btn-listen');
+  btn.className='btn-listen active';
+  btn.textContent='🔊 Reproduciendo…';
+  phase='speaking';
+  u.onend=()=>{ btn.className='btn-listen'; btn.textContent='▶ Escuchar'; phase='idle'; };
+  window.speechSynthesis.speak(u);
+}
+
+async function startRecording(){
+  document.getElementById('my-audio').src='';
+  document.getElementById('compare-area').style.display='none';
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRec = new MediaRecorder(stream);
+    chunks=[];
+    mediaRec.ondataavailable = e => chunks.push(e.data);
+    mediaRec.onstop = ()=>{
+      const blob = new Blob(chunks,{type:'audio/webm'});
+      document.getElementById('my-audio').src = URL.createObjectURL(blob);
+      document.getElementById('compare-area').style.display='block';
+      stream.getTracks().forEach(t=>t.stop());
+      // restore record button
+      document.getElementById('record-area').innerHTML='<button class="btn-record" onclick="startRecording()">🎙 Grabar de nuevo</button>';
+      phase='done';
+      clearInterval(waveTimer);
+    };
+    mediaRec.start();
+    phase='listening';
+
+    // Show recording UI
+    let cd=4;
+    document.getElementById('record-area').innerHTML = `
+      <div class="recording-box">
+        <div class="rec-left"><div class="rec-dot"></div><span class="rec-label">Grabando…</span></div>
+        <div class="wave" id="wave"></div>
+        <div class="countdown" id="cd">${cd}</div>
+      </div>`;
+
+    waveTimer = setInterval(()=>{
+      const w = document.getElementById('wave');
+      if(!w) return;
+      w.innerHTML='';
+      for(let i=0;i<20;i++){
+        const s=document.createElement('span');
+        s.style.height=(Math.random()*26+5)+'px';
+        w.appendChild(s);
+      }
+    },80);
+
+    cdTimer = setInterval(()=>{
+      cd--;
+      const el=document.getElementById('cd');
+      if(el) el.textContent=cd;
+      if(cd<=0){ clearInterval(cdTimer); clearInterval(waveTimer); mediaRec.stop(); }
+    },1000);
+
+  } catch(e){
+    alert('Acepta el permiso del micrófono cuando Chrome lo solicite.');
+    phase='idle';
+  }
+}
+
+function navigate(dir){
+  window.speechSynthesis.cancel();
+  if(mediaRec&&mediaRec.state==='recording') mediaRec.stop();
+  clearInterval(waveTimer); clearInterval(cdTimer);
+  idx = Math.max(0, Math.min(list().length-1, idx+dir));
+  render();
+}
+
+function switchCat(c){
+  window.speechSynthesis.cancel();
+  if(mediaRec&&mediaRec.state==='recording') mediaRec.stop();
+  clearInterval(waveTimer); clearInterval(cdTimer);
+  cat=c; idx=0; render();
+}
+
+function markFeedback(type){
+  const prev=feedback[key()];
+  if(prev===type){
+    delete feedback[key()];
+    stats[type]=Math.max(0,stats[type]-1);
+    document.getElementById('btn-'+type).classList.remove('sel');
+  } else {
+    if(prev){ stats[prev]=Math.max(0,stats[prev]-1); document.getElementById('btn-'+prev).classList.remove('sel'); }
+    feedback[key()]=type;
+    stats[type]++;
+    document.getElementById('btn-'+type).classList.add('sel');
+  }
+  document.getElementById('s-easy').textContent=stats.easy;
+  document.getElementById('s-hard').textContent=stats.hard;
+}
+
+// Keyboard
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') navigate(1);
+  if(e.key==='ArrowLeft') navigate(-1);
+  if(e.key===' '){ e.preventDefault(); playNative(1); }
+  if(e.key==='r'&&phase==='idle') startRecording();
+});
+
+render();
+</script>
+</body>
+</html>
